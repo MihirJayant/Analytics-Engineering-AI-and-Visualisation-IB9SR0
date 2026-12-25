@@ -1,0 +1,64 @@
+# all my settings in one place. If the library adds a category or changes a fine, I only change this file
+paths:
+  raw: data/raw
+  database: warehouse/library.duckdb
+  exports: exports
+  log: logs/pipeline.log
+  report: reports/latest_run.md
+  sql: sql/gold
+
+sources:
+  branches:
+    files: "branches*.csv"
+    key: branch_id
+    columns: [branch_id, branch_name, area, opened_year]
+  members:
+    files: "members*.csv"
+    key: member_id
+    columns: [member_id, join_date, age_band, membership_type, home_branch_id, postcode]
+  items:
+    files: "items*.csv"
+    key: item_id
+    columns: [item_id, title, item_type, category, replacement_cost, home_branch_id]
+  loans:
+    files: "loans*.csv"
+    key: loan_id
+    columns: [loan_id, member_id, item_id, branch_id, loan_date, due_date, return_date, fine_pence]
+
+date_formats: ["%Y-%m-%d", "%d/%m/%Y", "%d %b %Y"]
+
+labels:
+  category:
+    fiction: Fiction
+    non-fiction: Non-fiction
+    non fiction: Non-fiction
+    nonfiction: Non-fiction
+    children: Children
+    childrens: Children
+    children's: Children
+    reference: Reference
+    ref.: Reference
+    film: Film
+    films: Film
+  age_band:
+    under 12: Under 12
+    <12: Under 12
+    12-17: 12-17
+    12 - 17: 12-17
+    12 to 17: 12-17
+    18-34: 18-34
+    18 - 34: 18-34
+    18 to 34: 18-34
+    35-59: 35-59
+    35 - 59: 35-59
+    35 to 59: 35-59
+    60+: 60+
+    60 plus: 60+
+age_band_order: [Under 12, 12-17, 18-34, 35-59, 60+]
+
+rules:
+  loan_days: {Book: 21, Audiobook: 14, DVD: 7}
+  fine_per_day: {Book: 20, Audiobook: 20, DVD: 100}
+  fine_cap: 1000
+  no_fine_categories: [Children]
+  lost_after_days: 60
