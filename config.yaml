@@ -62,3 +62,5 @@ rules:
   fine_cap: 1000
   no_fine_categories: [Children]
   lost_after_days: 60
+
+gold_tables: [fact_loans, branch_monthly, outstanding_items, item_usage, member_activity]
