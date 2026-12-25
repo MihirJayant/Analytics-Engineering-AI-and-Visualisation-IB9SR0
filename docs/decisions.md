@@ -17,4 +17,4 @@ The step numbers are the steps in notebook 01.
 | 11 | 240 loans have no return date | 10, 15 | use 23 Jan 2026 as today. More than 60 days over = presumed lost | the longest late return was 34 days, so after 60 I don't expect it back |
 | 12 | 9 fines don't fit the rule. 3 are 100 times too big, 6 are minus | 12, 15 | fix only these 9 and keep the old value | these 9 follow a clear pattern, so I know the right value |
 | 13 | 507 returned loans have a blank fine | 12 | blank means no fine | the rule gives 0 for all 507 |
-| 14 | 1,514 loans start while the item is still out. 89 items not back were lent again later | 13, 15 | keep and flag. The 89 say "Check the record first" | the item may be back already, so the branch should look first |
+| 14 | 1,514 loans start while the item is still out. 89 items not back were lent again later | 13, 15 | keep and flag. The 89 say "Check the record first" | the item may be back already, so the branch should look first. The branch needs to take items back before lending, or should not lend them again, as they are not received |
