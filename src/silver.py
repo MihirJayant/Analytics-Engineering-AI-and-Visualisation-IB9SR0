@@ -10,6 +10,7 @@ log = logging.getLogger("pipeline")
 
 
 def read_bronze(con, name, config):
+    # one table from bronze, with clean IDs and only the newest row for each key
     table = con.execute(f"SELECT * FROM bronze.{name}").df()
     for column in table.columns:
         if column.endswith("_id"):
@@ -18,6 +19,7 @@ def read_bronze(con, name, config):
 
 
 def cannot_read(raw, dates):
+    # there is a date in the file, but none of my three styles fits
     return ((raw.str.strip() != "") & dates.isna()).sum()
 
 
@@ -48,6 +50,7 @@ def make_members(con, config, checks, branches):
     members["age_band"] = clean_label(members["age_band"], config["labels"]["age_band"])
     members["age_band_order"] = members["age_band"].map({band: i for i, band in enumerate(config["age_band_order"], 1)}).fillna(9).astype(int)
     members["postcode_area"] = first_half(members["postcode"])
+    # now date and postcode have one style, so the 8 members who come twice are exact copies too
     before = len(members)
     members = members.drop(columns="postcode").drop_duplicates()
     checks.add("silver", "members", "same member in another format", before - len(members), "warn")
@@ -74,11 +77,13 @@ def make_loans(con, config, checks, branches, items, members):
     checks.add("silver", "loans", "no date in the future", future.sum(), "fail")
     loans["fine_recorded_gbp"] = to_pounds(loans["fine_pence"], "pence")
     last_date = pd.concat([loans["loan_date"], loans["return_date"]]).max()
+    # status, overlaps and fines: these rules are in loan_rules.py
     loans = add_details(loans.drop(columns="fine_pence"), items, members)
     loans = add_status(loans, last_date, rules["lost_after_days"])
     loans = add_timeline(loans)
     loans = check_fines(loans, rules)
 
+    # books get 21 days, audiobooks 14 and DVDs 7
     loan_days = (loans["due_date"] - loans["loan_date"]).dt.days
     wrong_days = loans["item_known"] & (loan_days != loans["item_type"].map(rules["loan_days"]))
     checks.add("silver", "loans", "loan length fits the item type", wrong_days.sum(), "fail")
@@ -101,6 +106,7 @@ def run(con, config, checks):
     members = make_members(con, config, checks, branches)
     loans = make_loans(con, config, checks, branches, items, members)
     con.execute("CREATE SCHEMA IF NOT EXISTS silver")
+    # all four tables are saved together. If one goes wrong, the old ones stay
     con.execute("BEGIN")
     for name, clean_table in [("branches", branches), ("items", items), ("members", members), ("loans", loans)]:
         con.execute(f"CREATE OR REPLACE TABLE silver.{name} AS SELECT * FROM clean_table")

@@ -23,6 +23,7 @@ SELECT
          ELSE 1 END AS overdue_band_order,
     CASE WHEN l.item_lent_again_later THEN 1 ELSE 0 END AS item_lent_again_later,
     CASE WHEN l.loan_status = 'On loan (not yet due)' THEN 'Nothing yet (not due)'
+         -- lent again later, so it may be back on the shelf
          WHEN l.item_lent_again_later THEN 'Check the record first'
          ELSE 'Chase the member' END AS next_step,
     CAST(i.replacement_cost_gbp AS DECIMAL(10, 2)) AS replacement_cost_gbp,

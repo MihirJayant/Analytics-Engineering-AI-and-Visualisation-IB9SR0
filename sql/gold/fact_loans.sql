@@ -4,6 +4,7 @@ SELECT
     CAST(l.loan_date AS DATE) AS loan_date,
     CAST(date_trunc('month', l.loan_date) AS DATE) AS loan_month,
     dayname(l.loan_date) AS loan_weekday,
+    -- 1 is Monday, so the chart starts with Monday and not with Friday
     isodow(l.loan_date) AS loan_weekday_number,
     l.branch_id,
     b.branch_name,
@@ -15,6 +16,7 @@ SELECT
     COALESCE(m.age_band, 'Unknown member') AS age_band,
     COALESCE(m.age_band_order, 9) AS age_band_order,
     COALESCE(m.membership_type, 'Unknown member') AS membership_type,
+    -- empty for an unknown member, because I don't know the home branch
     CASE WHEN m.member_id IS NULL THEN NULL
          WHEN m.home_branch_id = l.branch_id THEN 1 ELSE 0 END AS at_member_home_branch,
     l.loan_status,

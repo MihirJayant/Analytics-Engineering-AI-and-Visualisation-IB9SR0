@@ -1,3 +1,4 @@
+# my three date styles, pence to pounds, and the first half of the postcode
 import pandas as pd
 
 from src.cleaning import first_half, read_dates, to_pounds

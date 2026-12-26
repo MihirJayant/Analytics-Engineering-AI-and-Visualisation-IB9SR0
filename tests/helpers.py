@@ -1,3 +1,4 @@
+# makes small loan tables for my tests
 import pandas as pd
 
 

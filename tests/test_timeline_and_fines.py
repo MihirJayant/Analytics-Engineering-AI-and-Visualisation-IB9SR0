@@ -1,3 +1,4 @@
+# items that go out twice, and which fines get fixed
 import pandas as pd
 
 from src.loan_rules import add_status, add_timeline, check_fines

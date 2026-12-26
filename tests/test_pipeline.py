@@ -1,3 +1,4 @@
+# runs the whole pipeline on a tiny library that I can count by hand
 import shutil
 from datetime import date, timedelta
 
@@ -45,6 +46,7 @@ def test_answers_match_my_own_counting(small):
     assert run(small) == 0
     con = duckdb.connect(str(small / "warehouse/library.duckdb"))
     totals = con.execute("SELECT SUM(loans), SUM(late_returns), SUM(not_returned), CAST(SUM(fines_gbp) AS DOUBLE) FROM gold.branch_monthly").fetchall()
+    # counted by hand: 4 loans, 2 late, 1 not back, 40p + £4.00 = £4.40
     assert totals == [(4, 2, 1, 4.40)]
     assert con.execute("SELECT COUNT(*), SUM(is_never_borrowed) FROM gold.item_usage").fetchall() == [(3, 1)]
 

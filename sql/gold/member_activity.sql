@@ -41,5 +41,6 @@ SELECT
     COALESCE(p.loans, 0) - COALESCE(p.loans_at_home_branch, 0) AS loans_at_other_branches
 FROM silver.members AS m
 LEFT JOIN silver.branches AS b ON b.branch_id = m.home_branch_id
+-- LEFT JOIN, so a member without a loan stays in the table
 LEFT JOIN per_member AS p ON p.member_id = m.member_id
 ORDER BY m.member_id

@@ -1,3 +1,4 @@
+# many spellings become one label, and copies are removed
 import pandas as pd
 
 from src.cleaning import clean_id, clean_label, newest_rows

@@ -28,5 +28,6 @@ SELECT
     p.last_loan_date
 FROM silver.items AS i
 LEFT JOIN silver.branches AS b ON b.branch_id = i.home_branch_id
+-- LEFT JOIN, so an item without a loan stays in the table
 LEFT JOIN per_item AS p ON p.item_id = i.item_id
 ORDER BY i.item_id

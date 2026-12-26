@@ -1,3 +1,4 @@
+# bronze: the same file loads only once, and the values stay as they came
 from datetime import datetime
 
 import duckdb

@@ -1,3 +1,4 @@
+# warn only reports, fail stops the run
 import pytest
 
 from src.checks import CheckFailed, Checks

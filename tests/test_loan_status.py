@@ -1,3 +1,4 @@
+# every loan gets the right status, also right at the limits
 import pandas as pd
 
 from src.loan_rules import add_status
