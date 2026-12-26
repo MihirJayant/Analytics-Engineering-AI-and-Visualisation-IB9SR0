@@ -6,22 +6,28 @@ Status: success
 | --- | --- | --- | --- | --- | --- |
 | bronze | branches | raw file is there | 0 | fail | pass |
 | bronze | branches | rows in table = rows in load log | 0 | fail | pass |
+| bronze | branches | not fewer rows than I wrote down | 0 | fail | pass |
 | bronze | members | raw file is there | 0 | fail | pass |
 | bronze | members | rows in table = rows in load log | 0 | fail | pass |
+| bronze | members | not fewer rows than I wrote down | 0 | fail | pass |
 | bronze | items | raw file is there | 0 | fail | pass |
 | bronze | items | rows in table = rows in load log | 0 | fail | pass |
+| bronze | items | not fewer rows than I wrote down | 0 | fail | pass |
 | bronze | loans | raw file is there | 0 | fail | pass |
 | bronze | loans | rows in table = rows in load log | 0 | fail | pass |
+| bronze | loans | not fewer rows than I wrote down | 0 | fail | pass |
 | silver | branches | one row per branch_id | 0 | fail | pass |
 | silver | items | one row per item_id | 0 | fail | pass |
 | silver | items | category is a known label | 0 | warn | pass |
 | silver | items | replacement cost is missing | 24 | warn | WARN |
+| silver | items | replacement cost is not negative | 0 | fail | pass |
 | silver | items | home branch exists | 0 | warn | pass |
 | silver | members | exact copies removed | 24 | warn | WARN |
 | silver | members | join_date can be read | 0 | fail | pass |
 | silver | members | same member in another format | 8 | warn | WARN |
 | silver | members | one row per member_id | 0 | fail | pass |
 | silver | members | age_band is a known label | 0 | warn | pass |
+| silver | members | membership_type is a known label | 0 | warn | pass |
 | silver | members | postcode is missing | 32 | warn | WARN |
 | silver | members | home branch exists | 0 | warn | pass |
 | silver | loans | exact copies removed | 60 | warn | WARN |
@@ -30,6 +36,7 @@ Status: success
 | silver | loans | loan_date can be read | 0 | fail | pass |
 | silver | loans | due_date can be read | 0 | fail | pass |
 | silver | loans | return_date can be read | 0 | fail | pass |
+| silver | loans | no date in the future | 0 | fail | pass |
 | silver | loans | loan length fits the item type | 0 | fail | pass |
 | silver | loans | member is in the member list | 60 | warn | WARN |
 | silver | loans | item is in the item list | 30 | warn | WARN |

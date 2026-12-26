@@ -7,22 +7,27 @@ paths:
   report: reports/latest_run.md
   sql: sql/gold
 
+# rows_at_least is the number of rows I wrote down in data/README.md. With fewer rows a file is cut off
 sources:
   branches:
     files: "branches*.csv"
     key: branch_id
+    rows_at_least: 8
     columns: [branch_id, branch_name, area, opened_year]
   members:
     files: "members*.csv"
     key: member_id
+    rows_at_least: 832
     columns: [member_id, join_date, age_band, membership_type, home_branch_id, postcode]
   items:
     files: "items*.csv"
     key: item_id
+    rows_at_least: 1200
     columns: [item_id, title, item_type, category, replacement_cost, home_branch_id]
   loans:
     files: "loans*.csv"
     key: loan_id
+    rows_at_least: 6060
     columns: [loan_id, member_id, item_id, branch_id, loan_date, due_date, return_date, fine_pence]
 
 date_formats: ["%Y-%m-%d", "%d/%m/%Y", "%d %b %Y"]
@@ -55,6 +60,7 @@ labels:
     60+: 60+
     60 plus: 60+
 age_band_order: [Under 12, 12-17, 18-34, 35-59, 60+]
+membership_types: [Standard, Junior, Concession]
 
 rules:
   loan_days: {Book: 21, Audiobook: 14, DVD: 7}

@@ -1,6 +1,7 @@
 # bronze: copies the raw files into the database as they are, all as text
 import hashlib
 import logging
+from datetime import timedelta
 
 import pandas as pd
 
@@ -46,9 +47,11 @@ def run(con, config, now, checks, full_refresh=False):
     for name, source in config["sources"].items():
         files = sorted(config["paths"]["raw"].glob(source["files"]))
         checks.add("bronze", name, "raw file is there", len(files) == 0, "fail")
-        for file in files:
-            status, rows = load_file(con, name, file, source["columns"], now)
+        for number, file in enumerate(files):
+            # every file gets its own load time. With the same time silver can't see which file is newer
+            status, rows = load_file(con, name, file, source["columns"], now + timedelta(seconds=number))
             log.info(f"[bronze] {file.name}: {status}, {rows} rows")
         in_table = con.execute(f"SELECT COUNT(*) FROM bronze.{name}").fetchall()[0][0]
         in_log = con.execute("SELECT COALESCE(SUM(rows_loaded), 0) FROM bronze.load_log WHERE source = ?", [name]).fetchall()[0][0]
         checks.add("bronze", name, "rows in table = rows in load log", abs(in_table - in_log), "fail")
+        checks.add("bronze", name, "not fewer rows than I wrote down", max(source["rows_at_least"] - in_table, 0), "fail")

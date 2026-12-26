@@ -28,3 +28,10 @@ def test_only_two_kinds_of_wrong_fines_are_fixed():
     loans = check_fines(loans, rules)
     assert loans["fine_gbp"].tolist() == [0.40, 0.40, 2.00, 3.00, 0.00]
     assert loans["fine_fix"].tolist() == ["matches rule", "fixed: 100 times too big", "fixed: wrong sign", "kept: does not match rule", "blank means no fine"]
+
+
+def test_no_fine_is_higher_than_the_cap():
+    rules = {"fine_per_day": {"DVD": 100}, "fine_cap": 1000, "no_fine_categories": ["Children"]}
+    loans = make_loans([["L1", "A", "2025-01-01", "2025-01-08", "2025-02-07"]])
+    loans = loans.assign(item_type="DVD", category="Film", fine_recorded_gbp=10.00, return_date_valid=True, item_known=True)
+    assert check_fines(loans, rules)["fine_fix"].tolist() == ["matches rule"]

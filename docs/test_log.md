@@ -2,12 +2,14 @@
 
 | What I tested | How | Where | What it showed |
 | --- | --- | --- | --- |
-| each small function | 15 tests with small made-up rows | tests/ | all pass. The most useful one checks that 60 days over is still "Overdue" and 61 is "Presumed lost" |
-| the full run | 3 tests on a tiny library | tests/test_pipeline.py | 4 loans, 2 late and £4.40 in fines, the same as counting by hand |
-| my real data | 50 checks in every run | reports/latest_run.md | 36 pass, 14 warn, 0 fail. The 14 warnings are the problems from notebook 01 |
+| each small function | 17 tests with small made-up rows | tests/ | all pass. The most useful one checks that 60 days over is still "Overdue" and 61 is "Presumed lost" |
+| the full run | 11 tests on a tiny library | tests/test_pipeline.py | 4 loans, 2 late and £4.40 in fines, the same as counting by hand |
+| my real data | 57 checks in every run | reports/latest_run.md | 43 pass, 14 warn, 0 fail. The 14 warnings are the problems from notebook 01 |
 | same numbers from different code | notebook 01 step 14 against notebook 02 steps 7 to 11 | notebooks | they match, for example 921 late returns, 56 items never borrowed and 240 not back |
 | running it again | normal run and full refresh | notebook 02 step 12 | the code of the gold files stays a8cc802396be |
 | three bad files | same file again, changed column, new date style | notebook 02 steps 13 and 14 | one was skipped, two stopped the run, gold didn't change |
+| next month | a second loans file with an old loan that is back now | notebook 02 step 15, tests/test_pipeline.py | first the full refresh stopped with "one row per loan_id". Now every file has its own load time and the newer row wins |
+| a damaged loans file | cut off, no rows, a return year of 2062 | tests/test_pipeline.py | the cut-off file and the wrong year first went through as a success. Now all three stop the run |
 
 ## Checked by hand
 

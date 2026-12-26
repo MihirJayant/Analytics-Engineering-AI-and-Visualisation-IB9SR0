@@ -30,6 +30,8 @@ def main(arguments=None):
             status = "success"
         except (CheckFailed, bronze.WrongColumns) as problem:
             log.error(f"Stopped: {problem}")
+        except Exception:
+            log.exception("Stopped: an error that no check caught")
     checks.save_report(config["paths"]["report"], status)
     log.info(f"Finished: {status}, {len(checks.results)} checks")
     return 0 if status == "success" else 1

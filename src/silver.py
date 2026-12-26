@@ -34,6 +34,7 @@ def make_items(con, config, checks, branches):
     checks.add("silver", "items", "one row per item_id", items["item_id"].duplicated().sum(), "fail")
     checks.add("silver", "items", "category is a known label", (items["category"] == "Unknown").sum(), "warn")
     checks.add("silver", "items", "replacement cost is missing", items["replacement_cost_gbp"].isna().sum(), "warn")
+    checks.add("silver", "items", "replacement cost is not negative", (items["replacement_cost_gbp"] < 0).sum(), "fail")
     checks.add("silver", "items", "home branch exists", (~items["home_branch_id"].isin(branches["branch_id"])).sum(), "warn")
     return items.drop(columns="replacement_cost").sort_values("item_id")
 
@@ -52,6 +53,7 @@ def make_members(con, config, checks, branches):
     checks.add("silver", "members", "same member in another format", before - len(members), "warn")
     checks.add("silver", "members", "one row per member_id", members["member_id"].duplicated().sum(), "fail")
     checks.add("silver", "members", "age_band is a known label", (members["age_band"] == "Unknown").sum(), "warn")
+    checks.add("silver", "members", "membership_type is a known label", (~members["membership_type"].isin(config["membership_types"])).sum(), "warn")
     checks.add("silver", "members", "postcode is missing", members["postcode_area"].isna().sum(), "warn")
     checks.add("silver", "members", "home branch exists", (~members["home_branch_id"].isin(branches["branch_id"])).sum(), "warn")
     return members.sort_values("member_id")
@@ -67,6 +69,9 @@ def make_loans(con, config, checks, branches, items, members):
         dates = read_dates(loans[column], config["date_formats"])
         checks.add("silver", "loans", f"{column} can be read", cannot_read(loans[column], dates), "fail")
         loans[column] = dates
+    # the last date in the file is "today" for every open loan, so one wrong year would change all of them
+    future = loans[["loan_date", "return_date"]].max(axis=1) > pd.Timestamp.now()
+    checks.add("silver", "loans", "no date in the future", future.sum(), "fail")
     loans["fine_recorded_gbp"] = to_pounds(loans["fine_pence"], "pence")
     last_date = pd.concat([loans["loan_date"], loans["return_date"]]).max()
     loans = add_details(loans.drop(columns="fine_pence"), items, members)
