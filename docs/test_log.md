@@ -25,3 +25,10 @@
 | I0001 was never borrowed | searched loans.csv | no result |
 | M00573 has 49 loans | searched loans.csv | 49 results |
 | late share | calculator, 921 / 5,748 | 16.0% |
+
+
+## What went wrong on the way
+
+- VS Code opened my terminal with the environment of another project. The prompt said (xgboost-env) and not (.venv), so I switched back.
+- My first full run stopped in gold with a FileNotFoundError. member_activity.sql wasn't in sql/gold. I added the file, deleted the unfinished output and ran it again.
+- 28 of my notes said what I expect, but these lines came after the results. I took them out.
